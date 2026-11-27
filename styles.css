@@ -337,12 +337,16 @@ h4 {
     background: linear-gradient(135deg, #B99F43 0%, var(--accent) 100%);
     color: var(--bg);
     padding: 12px 24px;
+    gap: 10px;
     white-space: nowrap;
 }
 
-.btn-instagram::before {
-    content: '📷';
-    margin-right: 10px;
+.instagram-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
 .btn-instagram:hover {
@@ -1144,13 +1148,16 @@ footer {
     .btn-instagram {
         width: 36px;
         height: 36px;
-        padding: 8px 10px;
-        font-size: 0;
+        padding: 6px;
+        gap: 0;
         justify-content: center;
     }
-    .btn-instagram::before {
-        margin-right: 0;
-        font-size: 1rem;
+    .btn-instagram .instagram-icon {
+        width: 24px;
+        height: 24px;
+    }
+    .btn-instagram span {
+        display: none;
     }
     .menu-toggle {
         width: 36px;
