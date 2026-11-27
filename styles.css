@@ -334,11 +334,14 @@ h4 {
 }
 
 .btn-instagram {
-    background: linear-gradient(135deg, #B99F43 0%, var(--accent) 100%);
-    color: var(--bg);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #fff;
     padding: 12px 24px;
     gap: 10px;
     white-space: nowrap;
+    backdrop-filter: blur(8px);
+    box-shadow: none;
 }
 
 .instagram-icon {
@@ -350,8 +353,9 @@ h4 {
 }
 
 .btn-instagram:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 20px 40px rgba(160, 137, 44, 0.28);
+    transform: none;
+    box-shadow: none;
+    opacity: 0.92;
 }
 
 /* Main layout */
