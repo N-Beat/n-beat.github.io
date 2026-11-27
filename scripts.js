@@ -4,12 +4,26 @@ const EVENT_SHEET_ID = '1NLNOuopMBC4NtHXysrpCR_Lrsdn0LGtvOQQHYtMU4p8';
 const EVENT_GID = '0';
 
 function buildSheetUrl(sheetId, gid) {
-    return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&gid=${encodeURIComponent(gid)}`;
+    return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&gid=${encodeURIComponent(gid)}&headers=1`;
 }
 
 function parseGvizJson(text) {
     const jsonText = text.replace(/^[^(]*\((.*)\);?$/, '$1');
     return JSON.parse(jsonText);
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[character]);
+}
+
+function getRowValues(row) {
+    return (row.c || []).map(cell => (cell && cell.v !== null && cell.v !== undefined) ? cell.v : '');
 }
 
 function formatDate(value) {
@@ -56,26 +70,29 @@ function renderEvents(rows) {
     const eventList = document.getElementById('event-list');
     if (!eventList) return;
 
-    if (!rows.length) {
+    const populatedRows = rows
+        .map(getRowValues)
+        .filter(cells => cells.some(value => String(value).trim() !== ''));
+
+    if (!populatedRows.length) {
         eventList.innerHTML = '<article class="card"><h3>イベントが登録されていません</h3><p>Google Sheets にイベントを追加してから再読み込みしてください。</p></article>';
         return;
     }
 
-    eventList.innerHTML = rows.map(row => {
-        const cells = row.c.map(cell => (cell && cell.v !== null && cell.v !== undefined) ? cell.v : '');
+    eventList.innerHTML = populatedRows.map(cells => {
         const [date, title, description, team, location, time] = cells;
         const formattedDate = formatDate(date);
         const formattedTime = formatTime(time);
 
         return `
             <article class="card">
-                <p class="event-item-date">${formattedDate || '日付未設定'}</p>
-                <h4 class="event-item-title">${title || 'タイトル未設定'}</h4>
+                <p class="event-item-date">${escapeHtml(formattedDate || '日付未設定')}</p>
+                <h4 class="event-item-title">${escapeHtml(title || 'タイトル未設定')}</h4>
                 <p class="event-item-desc">
-                    ${description || '説明がありません。'}<br>
-                    ${team ? `<strong>出演予定チーム:</strong> ${team}<br>` : ''}
-                    ${location ? `<strong>場所:</strong> ${location}<br>` : ''}
-                    ${formattedTime ? `<strong>出演予定時間:</strong> ${formattedTime}` : ''}
+                    ${escapeHtml(description || '説明がありません。')}<br>
+                    ${team ? `<strong>出演予定チーム:</strong> ${escapeHtml(team)}<br>` : ''}
+                    ${location ? `<strong>場所:</strong> ${escapeHtml(location)}<br>` : ''}
+                    ${formattedTime ? `<strong>出演予定時間:</strong> ${escapeHtml(formattedTime)}` : ''}
                 </p>
             </article>
         `;
@@ -86,7 +103,11 @@ function renderSchedule(rows, cols) {
     const scheduleList = document.getElementById('schedule-list');
     if (!scheduleList) return;
 
-    if (!rows.length) {
+    const populatedRows = rows
+        .map(getRowValues)
+        .filter(cells => cells.some(value => String(value).trim() !== ''));
+
+    if (!populatedRows.length) {
         scheduleList.innerHTML = '<article class="card"><h3>スケジュール情報が登録されていません</h3><p>Google Sheets にスケジュール情報を追加してから再読み込みしてください。</p></article>';
         return;
     }
@@ -103,16 +124,16 @@ function renderSchedule(rows, cols) {
         return text;
     };
 
-    const scheduleItems = rows.map(row => {
-        const cells = row.c.map(cell => (cell && cell.v !== null && cell.v !== undefined) ? cell.v : '');
+    const scheduleItems = populatedRows.map(cells => {
         const [lesson, genre, instructor, target, description, day, start, end] = cells;
+        const normalizedDay = String(day || '').trim().replace(/曜日/g, '').trim();
         return {
             lesson: lesson || '未設定',
             genre: genre || '',
             instructor: instructor || '',
             target: target || '',
             description: description || '',
-            day: day || '未定',
+            day: normalizedDay || '未定',
             start: formatScheduleValue(start),
             end: formatScheduleValue(end)
         };
@@ -136,14 +157,14 @@ function renderSchedule(rows, cols) {
         <div class="timetable-grid">
             ${grouped.map(group => `
                 <section class="timetable-day">
-                    <h4>${group.day}${group.day === 'その他' || group.day === '未定' ? '' : '曜日'}</h4>
+                    <h4>${escapeHtml(group.day)}${group.day === 'その他' || group.day === '未定' ? '' : '曜日'}</h4>
                     ${group.items.map(item => `
                         <div class="timetable-entry">
-                            <div class="timetable-time">${item.start}${item.end ? ` 〜 ${item.end}` : ''}</div>
-                            <div class="timetable-lesson">${item.lesson}</div>
-                            <div class="timetable-meta">${item.genre}${item.genre && item.target ? '・' : ''}${item.target}</div>
-                            ${item.instructor ? `<div class="timetable-instructor">担当講師：<strong>${item.instructor}</strong></div>` : ''}
-                            ${item.description ? `<p class="timetable-desc">${item.description}</p>` : ''}
+                            <div class="timetable-time">${escapeHtml(item.start)}${item.end ? ` 〜 ${escapeHtml(item.end)}` : ''}</div>
+                            <div class="timetable-lesson">${escapeHtml(item.lesson)}</div>
+                            <div class="timetable-meta">${escapeHtml(item.genre)}${item.genre && item.target ? '・' : ''}${escapeHtml(item.target)}</div>
+                            ${item.instructor ? `<div class="timetable-instructor">担当講師：<strong>${escapeHtml(item.instructor)}</strong></div>` : ''}
+                            ${item.description ? `<p class="timetable-desc">${escapeHtml(item.description)}</p>` : ''}
                         </div>
                     `).join('')}
                 </section>
@@ -170,7 +191,7 @@ async function loadEvents() {
         const rows = data.table.rows || [];
         renderEvents(rows);
     } catch (error) {
-        eventList.innerHTML = `<article class="card"><h3>読み込みに失敗しました</h3><p>${error.message}</p></article>`;
+        eventList.innerHTML = `<article class="card"><h3>読み込みに失敗しました</h3><p>${escapeHtml(error.message)}</p></article>`;
     }
 }
 
@@ -187,13 +208,12 @@ async function loadSchedule() {
         const cols = data.table.cols || [];
         renderSchedule(rows, cols);
     } catch (error) {
-        scheduleList.innerHTML = `<article class="card"><h3>読み込みに失敗しました</h3><p>${error.message}</p></article>`;
+        scheduleList.innerHTML = `<article class="card"><h3>読み込みに失敗しました</h3><p>${escapeHtml(error.message)}</p></article>`;
     }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-    loadEvents();
-    loadSchedule();
+    Promise.allSettled([loadEvents(), loadSchedule()]);
 
     const mailTemplates = {
         trial: {
