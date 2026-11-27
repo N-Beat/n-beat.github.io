@@ -195,6 +195,35 @@ window.addEventListener('DOMContentLoaded', () => {
     loadEvents();
     loadSchedule();
 
+    const mailTemplates = {
+        trial: {
+            subject: '体験レッスン予約',
+            body: [
+                'お名前：',
+                '年齢（学年）：',
+                '希望レッスン：',
+                '体験希望日（第1希望）：',
+                '体験希望日（第2希望）：',
+                '参加人数：',
+                'ご質問・ご要望：'
+            ].join('\r\n')
+        },
+        contact: {
+            subject: 'お問い合わせ',
+            body: [
+                'お名前：',
+                'お問い合わせ内容：',
+                'ご質問・ご要望：'
+            ].join('\r\n')
+        }
+    };
+    document.querySelectorAll('[data-mail-template]').forEach(link => {
+        const template = mailTemplates[link.dataset.mailTemplate];
+        if (!template) return;
+
+        link.href = `mailto:nbeatdancestudio@gmail.com?subject=${encodeURIComponent(template.subject)}&body=${encodeURIComponent(template.body)}`;
+    });
+
     const menuToggle = document.querySelector('.menu-toggle');
     const mainNav = document.getElementById('main-nav');
     const navLinks = mainNav ? mainNav.querySelectorAll('a') : [];
