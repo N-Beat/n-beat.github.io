@@ -105,14 +105,16 @@ function renderSchedule(rows, cols) {
 
     const scheduleItems = rows.map(row => {
         const cells = row.c.map(cell => (cell && cell.v !== null && cell.v !== undefined) ? cell.v : '');
+        const [lesson, genre, instructor, target, description, day, start, end] = cells;
         return {
-            lesson: cells[0] || '未設定',
-            genre: cells[1] || '',
-            target: cells[2] || '',
-            description: cells[3] || '',
-            day: cells[4] || '未定',
-            start: formatScheduleValue(cells[5]),
-            end: formatScheduleValue(cells[6])
+            lesson: lesson || '未設定',
+            genre: genre || '',
+            instructor: instructor || '',
+            target: target || '',
+            description: description || '',
+            day: day || '未定',
+            start: formatScheduleValue(start),
+            end: formatScheduleValue(end)
         };
     });
 
@@ -140,6 +142,7 @@ function renderSchedule(rows, cols) {
                             <div class="timetable-time">${item.start}${item.end ? ` 〜 ${item.end}` : ''}</div>
                             <div class="timetable-lesson">${item.lesson}</div>
                             <div class="timetable-meta">${item.genre}${item.genre && item.target ? '・' : ''}${item.target}</div>
+                            ${item.instructor ? `<div class="timetable-instructor">担当講師：<strong>${item.instructor}</strong></div>` : ''}
                             ${item.description ? `<p class="timetable-desc">${item.description}</p>` : ''}
                         </div>
                     `).join('')}
